@@ -1,46 +1,21 @@
 import { useEffect } from 'react';
-import { Camera, CameraOff, Mic, MicOff, AlertCircle } from 'lucide-react';
+import { AlertCircle, Camera, CameraOff } from 'lucide-react';
 import { useWebcam } from '../../hooks/useWebcam';
-import EmotionIndicator from './EmotionIndicator';
-import { Emotion } from '../../types';
 
 interface VideoPanelProps {
   isRecording: boolean;
-  emotion: Emotion;
-  eyeContact: number;
-  confidence: number;
-  isListening: boolean;
-  onStreamReady: (stream: MediaStream) => void;
 }
 
-export default function VideoPanel({
-  isRecording,
-  emotion,
-  eyeContact,
-  confidence,
-  isListening,
-  onStreamReady,
-}: VideoPanelProps) {
-  const { videoRef, stream, isActive, error, startCamera, stopCamera } = useWebcam();
+export default function VideoPanel({ isRecording }: VideoPanelProps) {
+  const { videoRef, isActive, error, startCamera, stopCamera } = useWebcam();
 
-  useEffect(() => {
-    startCamera();
-    return () => stopCamera();
-  }, []);
-
-  useEffect(() => {
-    if (stream) onStreamReady(stream);
-  }, [stream]);
+  useEffect(() => () => stopCamera(), [stopCamera]);
 
   return (
-    <div className="space-y-3">
+    <section className="space-y-3" aria-label="Optional camera preview">
       <div
-        className="relative rounded-2xl overflow-hidden"
-        style={{
-          background: '#0d1117',
-          border: '1px solid rgba(255,255,255,0.08)',
-          aspectRatio: '4/3',
-        }}
+        className="relative overflow-hidden rounded-2xl"
+        style={{ background: '#0d1117', border: '1px solid rgba(255,255,255,0.08)', aspectRatio: '4/3' }}
       >
         {isActive ? (
           <>
@@ -49,86 +24,55 @@ export default function VideoPanel({
               autoPlay
               playsInline
               muted
-              className="w-full h-full object-cover"
+              aria-label="Your local camera preview"
+              className="h-full w-full object-cover"
               style={{ transform: 'scaleX(-1)' }}
             />
-            <div className="absolute inset-0 pointer-events-none">
-              <div
-                className="absolute inset-0 rounded-2xl"
-                style={{
-                  border: isRecording ? '2px solid rgba(239,68,68,0.6)' : '2px solid transparent',
-                  boxShadow: isRecording ? 'inset 0 0 20px rgba(239,68,68,0.1)' : 'none',
-                  transition: 'all 0.3s ease',
-                }}
-              />
-              {isRecording && (
-                <div className="absolute top-3 left-3 flex items-center gap-1.5">
-                  <div className="w-2 h-2 rounded-full bg-red-500 animate-recording-pulse" />
-                  <span className="text-xs font-medium text-red-400 bg-black/50 px-2 py-0.5 rounded-full">
-                    REC
-                  </span>
-                </div>
-              )}
-              <div className="absolute top-3 right-3 flex items-center gap-2">
-                <div
-                  className="flex items-center gap-1.5 px-2 py-1 rounded-full text-xs"
-                  style={{ background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(8px)' }}
-                >
-                  {isListening ? (
-                    <>
-                      <Mic size={10} className="text-green-400" />
-                      <span className="text-green-400">Live</span>
-                    </>
-                  ) : (
-                    <>
-                      <MicOff size={10} className="text-gray-500" />
-                      <span className="text-gray-500">Muted</span>
-                    </>
-                  )}
-                </div>
-              </div>
-              <div className="absolute bottom-0 left-0 right-0 h-16 pointer-events-none"
-                style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.5), transparent)' }}
-              />
+            <div className="absolute left-3 top-3 rounded-full bg-black/60 px-3 py-1 text-xs text-green-300">
+              Camera preview on
             </div>
+            <button
+              type="button"
+              onClick={stopCamera}
+              className="absolute bottom-3 right-3 flex items-center gap-2 rounded-lg bg-black/70 px-3 py-2 text-xs text-white"
+            >
+              <CameraOff size={14} /> Turn camera off
+            </button>
           </>
         ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-6 text-center">
+          <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
             {error ? (
               <>
-                <div className="w-12 h-12 rounded-full flex items-center justify-center" style={{ background: 'rgba(239,68,68,0.12)' }}>
-                  <AlertCircle size={20} className="text-red-400" />
-                </div>
-                <div>
-                  <p className="text-sm text-gray-300 font-medium">Camera Unavailable</p>
-                  <p className="text-xs text-gray-500 mt-1">{error}</p>
-                </div>
-                <button onClick={startCamera} className="btn-secondary text-xs py-1.5 px-3">
-                  Retry
-                </button>
+                <AlertCircle size={22} className="text-amber-400" />
+                <p className="text-sm font-medium text-gray-200">Camera unavailable</p>
+                <p className="text-xs text-gray-400">{error}</p>
               </>
             ) : (
               <>
-                <div className="w-12 h-12 rounded-full flex items-center justify-center" style={{ background: 'rgba(99,102,241,0.12)' }}>
-                  <Camera size={20} style={{ color: '#6366F1' }} />
-                </div>
-                <div>
-                  <p className="text-sm text-gray-300 font-medium">Starting Camera...</p>
-                  <p className="text-xs text-gray-500 mt-1">Allow camera access when prompted</p>
-                </div>
+                <Camera size={24} className="text-indigo-400" />
+                <p className="text-sm font-medium text-gray-200">Camera preview is optional</p>
+                <p className="max-w-xs text-xs text-gray-400">
+                  Your camera stays off unless you choose to enable it. Mentora does not infer emotion,
+                  confidence, or eye contact from this preview.
+                </p>
               </>
             )}
+            <button
+              type="button"
+              onClick={() => void startCamera()}
+              className="btn-secondary flex items-center gap-2 px-3 py-2 text-xs"
+            >
+              <Camera size={14} /> {error ? 'Try camera again' : 'Enable camera preview'}
+            </button>
           </div>
         )}
+        {isActive && isRecording && (
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-red-500/70" />
+        )}
       </div>
-
-      {isActive && (
-        <EmotionIndicator
-          emotion={emotion}
-          eyeContact={eyeContact}
-          confidence={confidence}
-        />
-      )}
-    </div>
+      <p className="text-xs text-gray-500">
+        Camera access is separate from speech recognition. No camera-based assessment is currently performed.
+      </p>
+    </section>
   );
 }
