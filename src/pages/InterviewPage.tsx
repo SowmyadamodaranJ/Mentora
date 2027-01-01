@@ -8,7 +8,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { createInterview, updateInterview, saveFeedbackForInterview } from '../lib/localDb';
 import { InterviewConfig, Emotion, LiveBehaviorData } from '../types';
 import { getQuestions, getOpeningQuestion } from '../lib/questionBank';
-import { generateFullFeedback, generateLiveBehaviorUpdate } from '../lib/mockAI';
+import { evaluateInterviewAnswers } from '../lib/interviewAssessment';
 import VideoPanel from '../components/interview/VideoPanel';
 import SetupModal from '../components/interview/SetupModal';
 import { useSpeechRecognition } from '../hooks/useSpeechRecognition';
@@ -63,7 +63,7 @@ export default function InterviewPage() {
     if (phase === 'active') {
       timerRef.current = setInterval(() => setTimer(t => t + 1), 1000);
       questionTimerRef.current = setInterval(() => setQuestionTimer(t => t + 1), 1000);
-      behaviorRef.current = setInterval(() => setBehavior(generateLiveBehaviorUpdate()), 3000);
+      // Behavioral signals are not inferred without a validated sensor model.
     } else {
       clearAllTimers();
     }
@@ -130,30 +130,35 @@ export default function InterviewPage() {
   }
 
   function handleNextQuestion() {
-    if (isListening) handleStopRecording();
-    const finalAnswer = answers[currentIdx] || transcript;
-    setAnswers(prev => ({ ...prev, [currentIdx]: finalAnswer }));
+    const recordedAnswer = transcript.trim();
+    const existingAnswer = answers[currentIdx] || '';
+    const finalAnswer = [existingAnswer, recordedAnswer].filter(Boolean).join(' ').trim();
+    const nextAnswers = { ...answers, [currentIdx]: finalAnswer };
+
+    setAnswers(nextAnswers);
+    if (isListening) stopListening();
+    setIsSpeaking(false);
     resetTranscript();
     setQuestionTimer(0);
 
     if (currentIdx < questions.length - 1) {
       setCurrentIdx(i => i + 1);
     } else {
-      handleSubmitInterview();
+      handleSubmitInterview(nextAnswers);
     }
   }
 
-  async function handleSubmitInterview() {
+  async function handleSubmitInterview(answerSnapshot: Record<number, string>) {
     if (isListening) stopListening();
     setPhase('submitting');
     clearAllTimers();
 
     const finalAnswers = questions.map((q, i) => ({
       question: q.text,
-      transcript: answers[i] || '',
+      transcript: answerSnapshot[i] || '',
     }));
 
-    const feedback = generateFullFeedback(
+    const feedback = evaluateInterviewAnswers(
       config?.type || 'technical',
       finalAnswers,
       timer
