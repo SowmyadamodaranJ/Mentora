@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { createInterview, updateInterview, saveFeedbackForInterview } from '../lib/localDb';
-import { InterviewConfig, Emotion, LiveBehaviorData } from '../types';
+import { InterviewConfig } from '../types';
 import { getQuestions, getOpeningQuestion } from '../lib/questionBank';
 import { evaluateInterviewAnswers } from '../lib/interviewAssessment';
 import VideoPanel from '../components/interview/VideoPanel';
@@ -36,8 +36,6 @@ export default function InterviewPage() {
   const [questionIds, setQuestionIds] = useState<string[]>([]);
   const [timer, setTimer] = useState(0);
   const [questionTimer, setQuestionTimer] = useState(0);
-  const [behavior, setBehavior] = useState<LiveBehaviorData>({ emotion: 'neutral', eyeContact: 75, confidence: 70 });
-  const [stream, setStream] = useState<MediaStream | null>(null);
   const [isSpeaking, setIsSpeaking] = useState(false);
 
   const {
@@ -438,14 +436,7 @@ export default function InterviewPage() {
         </div>
 
         <div className="lg:col-span-2">
-          <VideoPanel
-            isRecording={isListening}
-            emotion={behavior.emotion}
-            eyeContact={behavior.eyeContact}
-            confidence={behavior.confidence}
-            isListening={isListening}
-            onStreamReady={setStream}
-          />
+          <VideoPanel isRecording={isListening} />
         </div>
       </div>
 
