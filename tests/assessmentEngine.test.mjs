@@ -30,7 +30,7 @@ test('counts words and applies the documented no-topic relevance fallback', () =
   const short = assessResponse({ question: 'Explain.', response: 'One short answer.' });
   const longer = assessResponse({
     question: 'Explain.',
-    response: 'This response contains enough words to cross the configured relevance fallback threshold.',
+    response: 'This response contains enough words to cross the configured relevance fallback threshold because it includes several additional descriptive terms for the baseline evaluator.',
   });
 
   assert.equal(short.wordCount, 3);
