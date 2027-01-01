@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import {
   Brain, ChevronDown, ChevronUp, Play, BarChart2, CheckCircle,
-  AlertTriangle, Mic, Eye, Zap, TrendingUp, MessageSquare,
+  AlertTriangle, TrendingUp,
   ChevronRight, ArrowUpRight, Lightbulb
 } from 'lucide-react';
 import { RadarChart, Radar, PolarGrid, PolarAngleAxis, ResponsiveContainer, Tooltip } from 'recharts';
@@ -161,7 +161,7 @@ export default function FeedbackPage() {
   }
 
   const radarData = [
-    { subject: 'Confidence', score: feedback.confidence_score },
+    { subject: 'Reasoning signals', score: feedback.confidence_score },
     { subject: 'Communication', score: feedback.communication_score },
     { subject: 'Technical', score: feedback.technical_score },
     { subject: 'Relevance', score: Math.round((feedback.question_feedback || []).reduce((s: number, q: { scores: { relevance: number } }) => s + q.scores.relevance, 0) / Math.max((feedback.question_feedback || []).length, 1)) },
@@ -220,7 +220,7 @@ export default function FeedbackPage() {
           </div>
           <div className="grid sm:grid-cols-3 gap-4 mb-6">
             {[
-              { label: 'Confidence', score: feedback.confidence_score, color: '#6366F1', ring: 'primary' as const },
+              { label: 'Reasoning signals', score: feedback.confidence_score, color: '#6366F1', ring: 'primary' as const },
               { label: 'Communication', score: feedback.communication_score, color: '#22D3EE', ring: 'secondary' as const },
               { label: 'Technical', score: feedback.technical_score, color: '#A78BFA', ring: 'accent' as const },
             ].map(({ label, score, color, ring }) => (
@@ -256,38 +256,20 @@ export default function FeedbackPage() {
           </ResponsiveContainer>
         </div>
 
-        <div className="glass p-6 animate-slide-up space-y-5">
-          <h2 className="font-heading font-semibold text-white">Voice & Behavior</h2>
-          <div className="grid grid-cols-2 gap-3">
-            {[
-              { icon: Mic, label: 'Speaking Speed', value: `${feedback.voice_metrics?.words_per_minute || 0} WPM`, sub: feedback.voice_metrics?.speed || '', color: '#22D3EE' },
-              { icon: MessageSquare, label: 'Tone', value: feedback.voice_metrics?.tone || 'N/A', sub: 'Detected tone', color: '#A78BFA' },
-              { icon: Eye, label: 'Eye Contact', value: feedback.behavior_metrics?.eye_contact || 'N/A', sub: 'Quality', color: '#6366F1' },
-              { icon: Brain, label: 'Emotion', value: feedback.behavior_metrics?.emotion || 'N/A', sub: `Engagement: ${feedback.behavior_metrics?.engagement_score || 0}%`, color: '#22C55E' },
-            ].map(({ icon: Icon, label, value, sub, color }) => (
-              <div key={label} className="p-3 rounded-xl" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}>
-                <div className="flex items-center gap-2 mb-2">
-                  <Icon size={13} style={{ color }} />
-                  <span className="text-xs text-gray-500">{label}</span>
-                </div>
-                <p className="text-sm font-semibold text-gray-200 capitalize">{value}</p>
-                <p className="text-xs text-gray-600 mt-0.5 capitalize">{sub}</p>
-              </div>
-            ))}
+        <div className="glass p-6 animate-slide-up space-y-4">
+          <h2 className="font-heading font-semibold text-white">Assessment boundaries</h2>
+          <p className="text-sm leading-relaxed text-gray-400">
+            This version evaluates text-based response signals such as relevance, specificity,
+            reasoning, and structure. It does not assess vocal tone, speaking pace, emotion,
+            posture, or eye contact.
+          </p>
+          <div className="rounded-xl p-4" style={{ background: 'rgba(99,102,241,0.07)', border: '1px solid rgba(99,102,241,0.16)' }}>
+            <p className="text-sm font-medium text-indigo-300">Treat scores as coaching signals, not a hiring decision.</p>
+            <p className="mt-1 text-xs leading-relaxed text-gray-400">
+              The current baseline uses deterministic text heuristics. It cannot verify factual
+              correctness or fully understand semantic quality.
+            </p>
           </div>
-
-          {feedback.voice_metrics?.filler_words > 0 && (
-            <div className="p-3 rounded-xl" style={{ background: 'rgba(245,158,11,0.06)', border: '1px solid rgba(245,158,11,0.15)' }}>
-              <p className="text-xs font-medium text-amber-400 mb-1.5">Filler Words Detected ({feedback.voice_metrics.filler_words})</p>
-              <div className="flex flex-wrap gap-1.5">
-                {(feedback.voice_metrics.filler_word_list || []).map((w: string) => (
-                  <span key={w} className="tag" style={{ background: 'rgba(245,158,11,0.1)', color: '#FCD34D', border: '1px solid rgba(245,158,11,0.2)', fontSize: '11px', padding: '1px 8px' }}>
-                    "{w}"
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
       </div>
 
