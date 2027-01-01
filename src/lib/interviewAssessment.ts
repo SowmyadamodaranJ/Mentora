@@ -49,7 +49,7 @@ export function evaluateInterviewAnswers(
   const clarity = average(questionFeedback.map(item => item.scores.clarity));
   const structure = average(questionFeedback.map(item => item.scores.structure));
   const reasoning = average(questionFeedback.map(item => item.scores.depth));
-  const totalWords = answers.reduce((sum, answer) => sum + answer.transcript.trim().split(/\\s+/).filter(Boolean).length, 0);
+  const totalWords = answers.reduce((sum, answer) => sum + answer.transcript.trim().split(/\s+/).filter(Boolean).length, 0);
   const wordsPerMinute = durationSeconds > 0 ? Math.round((totalWords / durationSeconds) * 60) : 0;
   const overall = average([relevance, clarity, structure, reasoning]);
 
