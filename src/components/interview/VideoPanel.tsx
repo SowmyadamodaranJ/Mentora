@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { AlertCircle, Camera, CameraOff } from 'lucide-react';
 import { useWebcam } from '../../hooks/useWebcam';
 
@@ -8,8 +7,6 @@ interface VideoPanelProps {
 
 export default function VideoPanel({ isRecording }: VideoPanelProps) {
   const { videoRef, isActive, error, startCamera, stopCamera } = useWebcam();
-
-  useEffect(() => () => stopCamera(), [stopCamera]);
 
   return (
     <section className="space-y-3" aria-label="Optional camera preview">
